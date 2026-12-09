@@ -1,0 +1,51 @@
+name: Android CI
+
+on:
+  push:
+    paths:
+      - 'MukaOS_v1_2.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Muka OS v1.2
+        run: |
+          test -f MukaOS_v1_2.zip
+          mkdir -p project
+          unzip -q MukaOS_v1_2.zip -d project
+          chmod +x project/gradlew
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 platform-tools'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APK
+        working-directory: project
+        run: ./gradlew --stacktrace assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: muka-os-debug-apk
+          path: project/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+      - name: Run tests and lint
+        working-directory: project
+        run: ./gradlew --stacktrace testDebugUnitTest lintDebug
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            project/app/build/reports/
+            project/app/build/test-results/
+          if-no-files-found: ignore
