@@ -4,6 +4,9 @@ on:
   push:
     paths:
       - 'MukaOS_v1_2.zip'
+      - 'MukaOS_v1_3.zip'
+      - 'patches/v1_3.py'
+      - '.github/workflows/android.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,11 +18,15 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Muka OS v1.2
+      - name: Extract corrected Muka OS v1.3
         run: |
-          test -f MukaOS_v1_2.zip
           mkdir -p project
-          unzip -q MukaOS_v1_2.zip -d project
+          if test -f MukaOS_v1_3.zip; then
+            unzip -q MukaOS_v1_3.zip -d project
+          else
+            unzip -q MukaOS_v1_2.zip -d project
+            python3 patches/v1_3.py project
+          fi
           chmod +x project/gradlew
       - uses: actions/setup-java@v4
         with:
