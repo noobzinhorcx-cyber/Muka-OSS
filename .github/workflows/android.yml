@@ -6,6 +6,7 @@ on:
       - 'MukaOS_v1_2.zip'
       - 'MukaOS_v1_3.zip'
       - 'patches/v1_3.py'
+      - 'patches/v1_4.py'
       - '.github/workflows/android.yml'
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Extract corrected Muka OS v1.3
+      - name: Extract corrected Muka OS v1.4
         run: |
           mkdir -p project
           if test -f MukaOS_v1_3.zip; then
@@ -27,6 +28,7 @@ jobs:
             unzip -q MukaOS_v1_2.zip -d project
             python3 patches/v1_3.py project
           fi
+          python3 patches/v1_4.py project
           chmod +x project/gradlew
       - uses: actions/setup-java@v4
         with:
